@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cryptography and Cyber Law · Classical Ciphers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-white: #ffffff;
+      --surface-border: #e2e8f0;
+      --surface-border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-body: #334155;
+      --text-muted: #64748b;
+      --text-dim: #94a3b8;
+      
+      /* Minimal functional accents */
+      --primary: #0f172a;
+      --primary-hover: #1e293b;
+      --accent-blue: #2563eb;
+      --accent-blue-bg: #eff6ff;
+      --accent-blue-border: #bfdbfe;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --tag-bg: #f1f5f9;
+      
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-body);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* Header */
+    header {
+      background: var(--bg-white);
+      border-bottom: 1px solid var(--surface-border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 0;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.025em;
+    }
+
+    .brand-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-top: 0.1rem;
+    }
+
+    /* Nav Tabs */
+    .algo-nav {
+      display: flex;
+      background: #f1f5f9;
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-md);
+      padding: 0.3rem;
+      gap: 0.25rem;
+    }
+
+    .algo-btn {
+      padding: 0.55rem 1.15rem;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .algo-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .algo-btn.active {
+      color: var(--text-main);
+      background: var(--bg-white);
+      border-color: var(--surface-border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Section Banner */
+    .cipher-hero {
+      background: var(--bg-white);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem 2rem;
+      margin: 2rem 0 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero-info h2 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+      margin-bottom: 0.25rem;
+    }
+
+    .hero-info p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      max-width: 680px;
+    }
+
+    .hero-badges {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      background: var(--tag-bg);
+      border: 1px solid var(--surface-border);
+      color: var(--text-body);
+    }
+
+    .badge-highlight {
+      background: var(--accent-blue-bg);
+      border-color: var(--accent-blue-border);
+      color: var(--accent-blue);
+    }
+
+    /* Sub Tabs */
+    .sub-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--surface-border);
+      margin-bottom: 1.75rem;
+      gap: 1.75rem;
+    }
+
+    .sub-tab-btn {
+      padding: 0.75rem 0.25rem;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .sub-tab-btn:hover {
+      color: var(--text-main);
+    }
+
+    .sub-tab-btn.active {
+      color: var(--text-main);
+      border-bottom-color: var(--text-main);
+    }
+
+    /* Views & Panels */
+    .cipher-view { display: none; }
+    .cipher-view.active { display: block; animation: fadeIn 0.25s ease; }
+    .sub-panel { display: none; }
+    .sub-panel.active { display: block; animation: fadeIn 0.25s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Layout Grid */
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    @media (max-width: 992px) {
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    /* White Minimal Cards */
+    .minimal-card {
+      background: var(--bg-white);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-md);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid var(--surface-border);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 0.45rem;
+    }
+
+    .form-label .sub {
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .text-input, .select-input {
+      width: 100%;
+      background: var(--bg-white);
+      border: 1px solid var(--surface-border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.9rem;
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .text-input:focus, .select-input:focus {
+      border-color: var(--text-main);
+      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.1);
+    }
+
+    textarea.text-input {
+      min-height: 100px;
+      resize: vertical;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      gap: 0.65rem;
+      margin-top: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.65rem 1.25rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #f8fafc;
+      border-color: var(--surface-border-strong);
+      color: var(--text-main);
+    }
+    .btn-secondary:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .btn-sm {
+      padding: 0.35rem 0.75rem;
+      font-size: 0.78rem;
+    }
+
+    /* Output Section */
+    .output-card {
+      background: #f8fafc;
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-sm);
+      padding: 1.15rem;
+      position: relative;
+    }
+
+    .output-text {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-main);
+      word-break: break-all;
+      min-height: 48px;
+      line-height: 1.6;
+    }
+
+    .copy-toast {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+    }
+
+    /* Step Log / Calculation Trace */
+    .step-log {
+      max-height: 230px;
+      overflow-y: auto;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      background: #f8fafc;
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .step-row {
+      display: flex;
+      gap: 0.65rem;
+      padding: 0.35rem 0;
+      border-bottom: 1px solid #edf2f7;
+      align-items: center;
+    }
+    .step-row:last-child { border-bottom: none; }
+    .step-in { color: #dc2626; font-weight: 600; min-width: 40px; }
+    .step-arrow { color: var(--text-dim); }
+    .step-out { color: var(--success); font-weight: 600; min-width: 40px; }
+    .step-note { color: var(--text-muted); font-size: 0.75rem; flex: 1; }
+
+    /* Playfair Grid (Clean Black & White) */
+    .pf-grid-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .pf-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 52px);
+      grid-gap: 6px;
+    }
+
+    .pf-cell {
+      width: 52px;
+      height: 52px;
+      background: #ffffff;
+      border: 1px solid var(--surface-border-strong);
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: var(--text-main);
+      position: relative;
+    }
+
+    .pf-cell.key-cell {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+      color: var(--text-main);
+    }
+
+    .pf-cell .pos-tag {
+      position: absolute;
+      bottom: 2px;
+      right: 4px;
+      font-size: 0.55rem;
+      color: var(--text-dim);
+      font-weight: 400;
+    }
+
+    .digraph-stream {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.5rem;
+    }
+
+    .digraph-pill {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 0.25rem 0.55rem;
+      background: #f1f5f9;
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    /* Affine Alphabet Strip */
+    .alpha-strip {
+      display: flex;
+      overflow-x: auto;
+      gap: 5px;
+      padding: 0.5rem 0.1rem 0.75rem;
+    }
+
+    .alpha-card {
+      min-width: 42px;
+      background: #ffffff;
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-sm);
+      padding: 0.4rem 0.2rem;
+      text-align: center;
+      font-family: var(--font-mono);
+    }
+
+    .alpha-plain {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+      border-bottom: 1px solid var(--surface-border);
+      padding-bottom: 0.2rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .alpha-cipher {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+    }
+
+    .alpha-idx {
+      font-size: 0.6rem;
+      color: var(--text-dim);
+    }
+
+    /* Hill Matrix */
+    .matrix-box {
+      display: inline-flex;
+      align-items: center;
+      position: relative;
+      padding: 0 8px;
+      font-family: var(--font-mono);
+    }
+
+    .matrix-box::before, .matrix-box::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 6px;
+      border: 2px solid var(--text-main);
+    }
+    .matrix-box::before { left: 0; border-right: none; }
+    .matrix-box::after { right: 0; border-left: none; }
+
+    .matrix-cells-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 46px);
+      gap: 5px;
+      padding: 4px;
+    }
+
+    .matrix-num {
+      width: 46px;
+      height: 46px;
+      background: #f8fafc;
+      border: 1px solid var(--surface-border-strong);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: var(--text-main);
+      font-size: 1rem;
+    }
+
+    .matrix-input-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+      max-width: 220px;
+    }
+
+    /* Math Formula Block */
+    .math-formula {
+      background: #f8fafc;
+      border: 1px solid var(--surface-border);
+      border-left: 3px solid var(--text-main);
+      padding: 0.75rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: var(--text-main);
+      margin: 0.85rem 0;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+
+    /* Theory Accordions */
+    .accordion-item {
+      border: 1px solid var(--surface-border);
+      background: var(--bg-white);
+      border-radius: var(--radius-md);
+      margin-bottom: 0.75rem;
+      overflow: hidden;
+    }
+
+    .accordion-header {
+      padding: 1.1rem 1.35rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      user-select: none;
+    }
+
+    .accordion-header:hover {
+      background: #f8fafc;
+    }
+
+    .accordion-content {
+      padding: 0 1.35rem 1.25rem;
+      display: none;
+      color: var(--text-body);
+      font-size: 0.9rem;
+      line-height: 1.7;
+      border-top: 1px solid var(--surface-border);
+    }
+
+    .accordion-item.open .accordion-content {
+      display: block;
+    }
+
+    .acc-icon {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+    }
+    .accordion-item.open .acc-icon {
+      transform: rotate(180deg);
+    }
+
+    /* Cryptanalysis Result Box */
+    .attack-result {
+      background: #f8fafc;
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+      margin-top: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .freq-bar-item {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 0.35rem;
+      font-size: 0.76rem;
+      font-family: var(--font-mono);
+    }
+
+    .freq-bar-track {
+      flex: 1;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .freq-bar-fill {
+      height: 100%;
+      background: var(--text-main);
+      border-radius: 999px;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--surface-border);
+      background: var(--bg-white);
+      padding: 2.25rem 0;
+      margin-top: 4rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    footer .course-title {
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.25rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="container header-content">
+      <div class="brand-group">
+        <span class="brand-title">Cryptography and Cyber Law</span>
+        <span class="brand-subtitle">Classical Cipher Visualizer · Playfair, Affine &amp; Hill</span>
+      </div>
+
+      <!-- Navigation Tabs (Dots and icons removed) -->
+      <nav class="algo-nav">
+        <button class="algo-btn active" onclick="switchCipher('playfair')">Playfair Cipher</button>
+        <button class="algo-btn" onclick="switchCipher('affine')">Affine Cipher</button>
+        <button class="algo-btn" onclick="switchCipher('hill')">Hill Cipher (2×2)</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ════════════════════════════════════════════════════════════════
+         SECTION 1: PLAYFAIR CIPHER
+    ═════════════════════════════════════════════════════════════════ -->
+    <div class="cipher-view active" id="view-playfair">
+      
+      <!-- Hero Banner -->
+      <div class="cipher-hero">
+        <div class="hero-info">
+          <h2>Playfair Cipher</h2>
+          <p>The first practical digraph substitution cipher. Encrypts pairs of characters using a 5×5 key square (with I and J combined) to break single-letter frequency patterns.</p>
+        </div>
+        <div class="hero-badges">
+          <span class="badge badge-highlight">Digraph Substitution</span>
+          <span class="badge">Key: 5×5 Grid (I/J Merged)</span>
+          <span class="badge">Invented 1854</span>
+        </div>
+      </div>
+
+      <!-- Sub Tabs -->
+      <div class="sub-tabs">
+        <button class="sub-tab-btn active" onclick="switchSubTab('playfair', 'lab')">Interactive Lab</button>
+        <button class="sub-tab-btn" onclick="switchSubTab('playfair', 'theory')">Theory &amp; Rules</button>
+        <button class="sub-tab-btn" onclick="switchSubTab('playfair', 'analysis')">Cryptanalysis</button>
+      </div>
+
+      <!-- Playfair Lab -->
+      <div class="sub-panel active" id="playfair-lab">
+        <div class="card-grid">
+          <!-- Left: Controls -->
+          <div class="minimal-card">
+            <div class="card-header">
+              <span class="card-title">Encryption &amp; Decryption</span>
+              <button class="btn btn-secondary btn-sm" onclick="playfairLoadExample()">Load Example</button>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                Keyword
+                <span class="sub">Unique letters populate 5×5 matrix</span>
+              </label>
+              <input type="text" id="pf-key" class="text-input" value="MONARCHY" placeholder="Enter keyword..." oninput="playfairBuildGrid()">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                Input Text
+                <span class="sub" id="pf-char-count">0 chars</span>
+              </label>
+              <textarea id="pf-input" class="text-input" placeholder="Type text to encrypt or decrypt...">HELLO WORLD</textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Digraph Preprocessing Preview</label>
+              <div class="digraph-stream" id="pf-digraph-stream"></div>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="playfairRun(false)">Encrypt Digraphs</button>
+              <button class="btn btn-secondary" onclick="playfairRun(true)">Decrypt</button>
+              <button class="btn btn-secondary" onclick="swapText('pf-input', 'pf-output-text')">⇄ Swap</button>
+            </div>
+
+            <div style="margin-top: 1.5rem;">
+              <label class="form-label">Result Output</label>
+              <div class="output-card">
+                <div class="copy-toast">
+                  <button class="btn btn-secondary btn-sm" onclick="copyToClipboard('pf-output-text')">Copy</button>
+                </div>
+                <div class="output-text" id="pf-output-text">—</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Key Square -->
+          <div class="minimal-card">
+            <div class="card-header">
+              <span class="card-title">5×5 Key Square</span>
+              <span class="badge">I / J Merged</span>
+            </div>
+
+            <div class="pf-grid-wrap">
+              <div class="pf-grid" id="pf-grid-box"></div>
+              <p style="font-size: 0.78rem; color: var(--text-muted); text-align: center;">
+                Shaded cells represent characters derived directly from the keyword.
+              </p>
+            </div>
+
+            <div style="margin-top: 1.5rem;">
+              <label class="form-label">Digraph Step-by-Step Transformation</label>
+              <div class="step-log" id="pf-step-log">
+                <div style="color:var(--text-dim)">Run encryption or decryption to view substitution breakdown.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Playfair Theory -->
+      <div class="sub-panel" id="playfair-theory">
+        <div class="accordion-item open">
+          <div class="accordion-header" onclick="toggleAcc(this)">
+            <span>1. Constructing the 5×5 Matrix</span>
+            <span class="acc-icon">▼</span>
+          </div>
+          <div class="accordion-content">
+            <p>The alphabet contains 26 letters, but the grid has 25 spaces. Therefore, <strong>'I' and 'J' are combined</strong> into a single cell.</p>
+            <div class="math-formula">
+              1. Remove duplicate letters from the keyword.<br>
+              2. Place the keyword into the grid left-to-right, top-to-bottom.<br>
+              3. Fill remaining cells with the rest of the alphabet in standard order.
+            </div>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <div class="accordion-header" onclick="toggleAcc(this)">
+            <span>2. Text Preparation &amp; Digraph Rules</span>
+            <span class="acc-icon">▼</span>
+          </div>
+          <div class="accordion-content">
+            <p>Plaintext is divided into two-letter pairs (digraphs):</p>
+            <ul style="padding-left: 1.25rem; margin: 0.5rem 0;">
+              <li>Convert to uppercase, strip non-alphabetical characters, and replace <code>J</code> with <code>I</code>.</li>
+              <li>If both letters in a pair are identical (e.g., <code>LL</code>), insert <code>X</code> between them (<code>LX</code>, <code>L...</code>).</li>
+              <li>If the text has an odd length, append <code>X</code> to complete the final pair.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <div class="accordion-header" onclick="toggleAcc(this)">
+            <span>3. Three Substitution Rules</span>
+            <span class="acc-icon">▼</span>
+          </div>
+          <div class="accordion-content">
+            <div class="math-formula">
+              <strong>Rule 1 (Same Row):</strong> Shift right by 1 position (wrap to start). Decrypt: Shift left.<br><br>
+              <strong>Rule 2 (Same Column):</strong> Shift down by 1 position (wrap to top). Decrypt: Shift up.<br><br>
+              <strong>Rule 3 (Rectangle):</strong> Each letter is replaced by the letter in its own row but in the other letter's column.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Playfair Analysis -->
+      <div class="sub-panel" id="playfair-analysis">
+        <div class="minimal-card">
+          <div class="card-header">
+            <span class="card-title">Digraph Frequency Analysis</span>
+            <span class="badge">676 Combinations</span>
+          </div>
+          <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:1rem;">
+            Playfair masks single-letter frequency, but digraph frequencies (e.g., <code>TH</code>, <code>HE</code>, <code>IN</code>) still leak information in longer texts.
+          </p>
+          <div class="form-group">
+            <label class="form-label">Analyze Ciphertext Digraphs</label>
+            <textarea id="pf-analysis-input" class="text-input" placeholder="Paste ciphertext to count pair frequencies..."></textarea>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="analyzePlayfairFreq()">Scan Digraphs</button>
+          <div class="attack-result" id="pf-freq-output" style="margin-top:1rem;">
+            <div style="color:var(--text-dim)">Click 'Scan Digraphs' to inspect pair distributions.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════════
+         SECTION 2: AFFINE CIPHER
+    ═════════════════════════════════════════════════════════════════ -->
+    <div class="cipher-view" id="view-affine">
+      
+      <!-- Hero Banner -->
+      <div class="cipher-hero">
+        <div class="hero-info">
+          <h2>Affine Cipher</h2>
+          <p>A mathematical monoalphabetic substitution cipher based on linear congruential equations over the ring ℤ₂₆.</p>
+        </div>
+        <div class="hero-badges">
+          <span class="badge badge-highlight">Modular Arithmetic</span>
+          <span class="badge">Keys: (a, b) where gcd(a,26) = 1</span>
+          <span class="badge">Key Space: 312</span>
+        </div>
+      </div>
+
+      <!-- Sub Tabs -->
+      <div class="sub-tabs">
+        <button class="sub-tab-btn active" onclick="switchSubTab('affine', 'lab')">Interactive Lab</button>
+        <button class="sub-tab-btn" onclick="switchSubTab('affine', 'theory')">Mathematical Theory</button>
+        <button class="sub-tab-btn" onclick="switchSubTab('affine', 'analysis')">Brute Force (312 Keys)</button>
+      </div>
+
+      <!-- Affine Lab -->
+      <div class="sub-panel active" id="affine-lab">
+        <div class="card-grid">
+          <!-- Left: Parameters & Input -->
+          <div class="minimal-card">
+            <div class="card-header">
+              <span class="card-title">Affine Transformation Engine</span>
+              <button class="btn btn-secondary btn-sm" onclick="affineLoadExample()">Load Example</button>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label class="form-label">
+                  Multiplicative Key 'a'
+                  <span class="sub">Coprime with 26</span>
+                </label>
+                <select id="af-key-a" class="select-input" onchange="affineUpdateMap()">
+                  <option value="1">1</option>
+                  <option value="3">3</option>
+                  <option value="5" selected>5</option>
+                  <option value="7">7</option>
+                  <option value="9">9</option>
+                  <option value="11">11</option>
+                  <option value="15">15</option>
+                  <option value="17">17</option>
+                  <option value="19">19</option>
+                  <option value="21">21</option>
+                  <option value="23">23</option>
+                  <option value="25">25</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">
+                  Additive Shift Key 'b'
+                  <span class="sub" id="af-b-val">b = 8</span>
+                </label>
+                <input type="range" id="af-key-b" min="0" max="25" value="8" style="width:100%; margin-top:0.6rem;" oninput="affineUpdateMap()">
+              </div>
+            </div>
+
+            <div class="math-formula" id="af-formula-badge">
+              Formula: E(x) = (5 · x + 8) mod 26 &nbsp;|&nbsp; a⁻¹ mod 26 = 21
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Message Payload</label>
+              <textarea id="af-input" class="text-input" placeholder="Enter plaintext or ciphertext...">CRYPTOGRAPHY AND CYBER LAW</textarea>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="affineRun(false)">Encrypt</button>
+              <button class="btn btn-secondary" onclick="affineRun(true)">Decrypt</button>
+              <button class="btn btn-secondary" onclick="swapText('af-input', 'af-output-text')">⇄ Swap</button>
+            </div>
+
+            <div style="margin-top: 1.5rem;">
+              <label class="form-label">Computed Result</label>
+              <div class="output-card">
+                <div class="copy-toast">
+                  <button class="btn btn-secondary btn-sm" onclick="copyToClipboard('af-output-text')">Copy</button>
+                </div>
+                <div class="output-text" id="af-output-text">—</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Visual Mapping Strip & Steps -->
+          <div class="minimal-card">
+            <div class="card-header">
+              <span class="card-title">Alphabet Substitution Map</span>
+              <span class="badge">26-Letter Mapping</span>
+            </div>
+
+            <div class="alpha-strip" id="af-alpha-strip"></div>
+
+            <div style="margin-top: 1.5rem;">
+              <label class="form-label">Character Calculation Trace</label>
+              <div class="step-log" id="af-step-log">
+                <div style="color:var(--text-dim)">Execute cipher to view modular arithmetic breakdown.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Affine Theory -->
+      <div class="sub-panel" id="affine-theory">
+        <div class="accordion-item open">
+          <div class="accordion-header" onclick="toggleAcc(this)">
+            <span>1. Mathematical Definition</span>
+            <span class="acc-icon">▼</span>
+          </div>
+          <div class="accordion-content">
+            <p>Each letter is converted to its index: <code>A=0, B=1, ..., Z=25</code>.</p>
+            <div class="math-formula">
+              <strong>Encryption:</strong> E(x) = (a · x + b) mod 26<br>
+              <strong>Decryption:</strong> D(y) = a⁻¹ · (y − b) mod 26
+            </div>
+            <p>Where <code>a⁻¹</code> is the modular multiplicative inverse of <code>a</code> modulo 26, such that <code>(a · a⁻¹) ≡ 1 (mod 26)</code>.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <div class="accordion-header" onclick="toggleAcc(this)">
+            <span>2. Coprime Constraint on 'a'</span>
+            <span class="acc-icon">▼</span>
+          </div>
+          <div class="accordion-content">
+            <p>The multiplier <code>a</code> must satisfy <code>gcd(a, 26) = 1</code>. If not, two different plaintext letters map to the same ciphertext letter, making unique decryption impossible. Exactly 12 values are valid:</p>
+            <div class="math-formula">
+              Valid 'a' ∈ { 1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25 }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Affine Analysis -->
+      <div class="sub-panel" id="affine-analysis">
+        <div class="minimal-card">
+          <div class="card-header">
+            <span class="card-title">Exhaustive Key Search</span>
+            <span class="badge">12 × 26 = 312 Combinations</span>
+          </div>
+          <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:1rem;">
+            Because the key space consists of only 312 combinations, all possible keys can be tested instantaneously.
+          </p>
+          <div class="form-group">
+            <label class="form-label">Ciphertext to Crack</label>
+            <textarea id="af-crack-input" class="text-input" placeholder="Enter affine ciphertext...">XUBBO QEHBT</textarea>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="affineBruteForce()">Test All 312 Keys</button>
+          <div class="attack-result" id="af-brute-output">
+            <div style="color:var(--text-dim)">Click button above to evaluate all possible decryptions.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════════
+         SECTION 3: HILL CIPHER
+    ═════════════════════════════════════════════════════════════════ -->
+    <div class="cipher-view" id="view-hill">
+      
+      <!-- Hero Banner -->
+      <div class="cipher-hero">
+        <div class="hero-info">
+          <h2>Hill Cipher</h2>
+          <p>A polygraphic substitution cipher based on linear algebra. Encrypts blocks of characters simultaneously using matrix multiplication modulo 26.</p>
+        </div>
+        <div class="hero-badges">
+          <span class="badge badge-highlight">Linear Algebra</span>
+          <span class="badge">Invertible Matrix mod 26</span>
+          <span class="badge">Invented 1929</span>
+        </div>
+      </div>
+
+      <!-- Sub Tabs -->
+      <div class="sub-tabs">
+        <button class="sub-tab-btn active" onclick="switchSubTab('hill', 'lab')">Interactive Lab</button>
+        <button class="sub-tab-btn" onclick="switchSubTab('hill', 'theory')">Matrix Inversion Math</button>
+        <button class="sub-tab-btn" onclick="switchSubTab('hill', 'analysis')">Known Plaintext Attack</button>
+      </div>
+
+      <!-- Hill Lab -->
+      <div class="sub-panel active" id="hill-lab">
+        <div class="card-grid">
+          <!-- Left: Key Matrix Configuration -->
+          <div class="minimal-card">
+            <div class="card-header">
+              <span class="card-title">2×2 Key Matrix Configuration</span>
+              <div style="display:flex; gap:0.4rem;">
+                <button class="btn btn-secondary btn-sm" onclick="hillSetPreset(9, 4, 5, 7)">Preset 1</button>
+                <button class="btn btn-secondary btn-sm" onclick="hillSetPreset(3, 3, 2, 5)">Preset 2</button>
+                <button class="btn btn-secondary btn-sm" onclick="hillSetPreset(5, 8, 17, 3)">Preset 3</button>
+              </div>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:2rem; flex-wrap:wrap; margin-bottom:1.25rem;">
+              <div class="matrix-input-grid">
+                <div>
+                  <label class="form-label">k₁₁</label>
+                  <input type="number" id="h-k11" class="text-input" value="9" min="0" max="25" oninput="hillValidate()">
+                </div>
+                <div>
+                  <label class="form-label">k₁₂</label>
+                  <input type="number" id="h-k12" class="text-input" value="4" min="0" max="25" oninput="hillValidate()">
+                </div>
+                <div>
+                  <label class="form-label">k₂₁</label>
+                  <input type="number" id="h-k21" class="text-input" value="5" min="0" max="25" oninput="hillValidate()">
+                </div>
+                <div>
+                  <label class="form-label">k₂₂</label>
+                  <input type="number" id="h-k22" class="text-input" value="7" min="0" max="25" oninput="hillValidate()">
+                </div>
+              </div>
+
+              <!-- Live Matrix Box -->
+              <div>
+                <div class="matrix-box" id="hill-matrix-display"></div>
+                <div id="hill-determinant-badge" style="font-family:var(--font-mono); font-size:0.8rem; margin-top:0.6rem;"></div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Message Text</label>
+              <textarea id="h-input" class="text-input" placeholder="Enter text (letters are grouped into 2-vectors)...">ACT</textarea>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="hillRun(false)">Encrypt Vector</button>
+              <button class="btn btn-secondary" onclick="hillRun(true)">Decrypt Vector</button>
+              <button class="btn btn-secondary" onclick="swapText('h-input', 'h-output-text')">⇄ Swap</button>
+            </div>
+
+            <div style="margin-top: 1.5rem;">
+              <label class="form-label">Vector Output</label>
+              <div class="output-card">
+                <div class="copy-toast">
+                  <button class="btn btn-secondary btn-sm" onclick="copyToClipboard('h-output-text')">Copy</button>
+                </div>
+                <div class="output-text" id="h-output-text">—</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Matrix Multiplication Steps -->
+          <div class="minimal-card">
+            <div class="card-header">
+              <span class="card-title">Linear Algebra Step Trace</span>
+              <span class="badge">C = K · P (mod 26)</span>
+            </div>
+
+            <div id="hill-inverse-info" class="math-formula">
+              Inverse Matrix K⁻¹ will calculate automatically.
+            </div>
+
+            <div style="margin-top: 1rem;">
+              <label class="form-label">Vector Multiplication Detail</label>
+              <div class="step-log" id="h-step-log">
+                <div style="color:var(--text-dim)">Run encryption to inspect dot products mod 26.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hill Theory -->
+      <div class="sub-panel" id="hill-theory">
+        <div class="accordion-item open">
+          <div class="accordion-header" onclick="toggleAcc(this)">
+            <span>1. Vector Multiplication</span>
+            <span class="acc-icon">▼</span>
+          </div>
+          <div class="accordion-content">
+            <p>Plaintext letters are converted into numeric column vectors of size 2:</p>
+            <div class="math-formula">
+              [ c₁ ]   [ k₁₁  k₁₂ ] [ p₁ ]<br>
+              [ c₂ ] = [ k₂₁  k₂₂ ] [ p₂ ]  (mod 26)<br><br>
+              c₁ = (k₁₁ · p₁ + k₁₂ · p₂) mod 26<br>
+              c₂ = (k₂₁ · p₁ + k₂₂ · p₂) mod 26
+            </div>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <div class="accordion-header" onclick="toggleAcc(this)">
+            <span>2. Inverting Matrix mod 26</span>
+            <span class="acc-icon">▼</span>
+          </div>
+          <div class="accordion-content">
+            <p>For decryption, the ciphertext vector is multiplied by <code>K⁻¹</code>:</p>
+            <div class="math-formula">
+              det(K) = (k₁₁·k₂₂ − k₁₂·k₂₁) mod 26<br><br>
+              K⁻¹ = det(K)⁻¹ · [  k₂₂  -k₁₂ ] (mod 26)<br>
+                               [ -k₂₁   k₁₁ ]
+            </div>
+            <p>The matrix is invertible mod 26 if and only if <code>gcd(det(K), 26) = 1</code>.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hill Analysis (KPA) -->
+      <div class="sub-panel" id="hill-analysis">
+        <div class="minimal-card">
+          <div class="card-header">
+            <span class="card-title">Known Plaintext Attack (KPA) Solver</span>
+            <span class="badge">Requires 4 Known Letters</span>
+          </div>
+          <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:1rem;">
+            Because the Hill cipher is a linear transformation, knowing 2 pairs of plaintext and ciphertext allows recovery of the key matrix via <code>K = C · P⁻¹ mod 26</code>.
+          </p>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem;">
+            <div class="form-group">
+              <label class="form-label">Known Plaintext (4 letters)</label>
+              <input type="text" id="h-kpa-plain" class="text-input" value="HELP" maxlength="4">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Known Ciphertext (4 letters)</label>
+              <input type="text" id="h-kpa-cipher" class="text-input" value="BLDE" maxlength="4">
+            </div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="hillSolveKPA()">Calculate Key Matrix</button>
+          <div class="attack-result" id="h-kpa-output">
+            <div style="color:var(--text-dim)">Click button above to calculate the algebraic key matrix.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Clean Professional Footer -->
+  <footer>
+    <div class="container">
+      <div class="course-title">Cryptography and Cyber Law</div>
+      <p>Department of Information and Communication Technology · Classical Cipher Simulation Suite</p>
+    </div>
+  </footer>
+
+  <script>
+    /* ════════════════════════════════════════════════════════════════
+       MATHEMATICAL HELPER FUNCTIONS
+    ═════════════════════════════════════════════════════════════════ */
+    const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+    function mod(n, m) {
+      return ((n % m) + m) % m;
+    }
+
+    function gcd(a, b) {
+      a = Math.abs(a); b = Math.abs(b);
+      while (b) { let t = b; b = a % b; a = t; }
+      return a;
+    }
+
+    function modInverse(a, m = 26) {
+      a = mod(a, m);
+      for (let x = 1; x < m; x++) {
+        if (mod(a * x, m) === 1) return x;
+      }
+      return null;
+    }
+
+    function copyToClipboard(elementId) {
+      const text = document.getElementById(elementId).innerText;
+      if (!text || text === '—') return;
+      navigator.clipboard.writeText(text).then(() => {
+        alert("Copied to clipboard!");
+      });
+    }
+
+    function swapText(inputAreaId, outputDivId) {
+      const outText = document.getElementById(outputDivId).innerText;
+      if (outText && outText !== '—') {
+        document.getElementById(inputAreaId).value = outText;
+      }
+    }
+
+    function toggleAcc(headerElement) {
+      const item = headerElement.closest('.accordion-item');
+      item.classList.toggle('open');
+    }
+
+    /* Tab Switching */
+    function switchCipher(cipherKey) {
+      document.querySelectorAll('.algo-btn').forEach(btn => btn.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+
+      document.querySelectorAll('.cipher-view').forEach(view => view.classList.remove('active'));
+      document.getElementById('view-' + cipherKey).classList.add('active');
+    }
+
+    function switchSubTab(cipherKey, tabKey) {
+      const view = document.getElementById('view-' + cipherKey);
+      view.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+
+      view.querySelectorAll('.sub-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(cipherKey + '-' + tabKey).classList.add('active');
+    }
+
+    /* ════════════════════════════════════════════════════════════════
+       1. PLAYFAIR CIPHER LOGIC
+    ═════════════════════════════════════════════════════════════════ */
+    let pfMatrix = [];
+
+    function playfairBuildGrid() {
+      const rawKey = (document.getElementById('pf-key').value || 'MONARCHY').toUpperCase().replace(/J/g, 'I').replace(/[^A-Z]/g, '');
+      let keyDistinct = '';
+      for (let c of rawKey) {
+        if (!keyDistinct.includes(c)) keyDistinct += c;
+      }
+      
+      let alphabet = 'ABCDEFGHIKLMNOPQRSTUVWXYZ';
+      let fullStream = keyDistinct;
+      for (let c of alphabet) {
+        if (!fullStream.includes(c)) fullStream += c;
+      }
+
+      pfMatrix = [];
+      for (let r = 0; r < 5; r++) {
+        pfMatrix.push(fullStream.slice(r * 5, (r + 1) * 5).split(''));
+      }
+
+      const gridBox = document.getElementById('pf-grid-box');
+      if (!gridBox) return;
+      gridBox.innerHTML = '';
+
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          const char = pfMatrix[r][c];
+          const cell = document.createElement('div');
+          cell.className = 'pf-cell' + (keyDistinct.includes(char) ? ' key-cell' : '');
+          cell.id = `pf-cell-${r}-${c}`;
+          cell.innerHTML = `${char}<span class="pos-tag">${r},${c}</span>`;
+          gridBox.appendChild(cell);
+        }
+      }
+      playfairUpdateDigraphs();
+    }
+
+    function playfairFindPos(ch) {
+      ch = (ch === 'J') ? 'I' : ch;
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          if (pfMatrix[r][c] === ch) return { r, c };
+        }
+      }
+      return null;
+    }
+
+    function playfairPrepareText(text) {
+      let clean = text.toUpperCase().replace(/J/g, 'I').replace(/[^A-Z]/g, '');
+      let pairs = [];
+      let i = 0;
+      while (i < clean.length) {
+        let first = clean[i];
+        let second = '';
+        if (i + 1 < clean.length) {
+          if (clean[i] === clean[i + 1]) {
+            second = 'X';
+            i += 1;
+          } else {
+            second = clean[i + 1];
+            i += 2;
+          }
+        } else {
+          second = 'X';
+          i += 1;
+        }
+        pairs.push(first + second);
+      }
+      return pairs;
+    }
+
+    function playfairUpdateDigraphs() {
+      const text = document.getElementById('pf-input').value;
+      const pairs = playfairPrepareText(text);
+      const container = document.getElementById('pf-digraph-stream');
+      if (!container) return;
+      container.innerHTML = pairs.map(p => `<span class="digraph-pill">${p}</span>`).join('');
+      document.getElementById('pf-char-count').innerText = `${text.length} chars (${pairs.length} pairs)`;
+    }
+
+    function playfairRun(isDecrypt = false) {
+      playfairBuildGrid();
+      const text = document.getElementById('pf-input').value;
+      const pairs = isDecrypt 
+        ? (text.toUpperCase().replace(/[^A-Z]/g, '').match(/.{1,2}/g) || [])
+        : playfairPrepareText(text);
+
+      let result = '';
+      let steps = [];
+      const shift = isDecrypt ? 4 : 1; // mod 5 backwards is +4
+
+      pairs.forEach(pair => {
+        let a = pair[0];
+        let b = pair[1] || 'X';
+        let pA = playfairFindPos(a);
+        let pB = playfairFindPos(b);
+
+        if (!pA || !pB) {
+          result += a + b;
+          return;
+        }
+
+        let outA, outB, ruleNote;
+
+        if (pA.r === pB.r) {
+          outA = pfMatrix[pA.r][(pA.c + shift) % 5];
+          outB = pfMatrix[pB.r][(pB.c + shift) % 5];
+          ruleNote = `Row Rule (Row ${pA.r}) → Shift ${isDecrypt ? 'Left' : 'Right'}`;
+        } else if (pA.c === pB.c) {
+          outA = pfMatrix[(pA.r + shift) % 5][pA.c];
+          outB = pfMatrix[(pB.r + shift) % 5][pB.c];
+          ruleNote = `Column Rule (Col ${pA.c}) → Shift ${isDecrypt ? 'Up' : 'Down'}`;
+        } else {
+          outA = pfMatrix[pA.r][pB.c];
+          outB = pfMatrix[pB.r][pA.c];
+          ruleNote = `Rectangle Rule: Corners (${pA.r},${pB.c}) & (${pB.r},${pA.c})`;
+        }
+
+        result += outA + outB;
+        steps.push({ in: a + b, out: outA + outB, note: ruleNote });
+      });
+
+      document.getElementById('pf-output-text').innerText = result;
+
+      const logBox = document.getElementById('pf-step-log');
+      logBox.innerHTML = steps.map(s => `
+        <div class="step-row">
+          <span class="step-in">${s.in}</span>
+          <span class="step-arrow">→</span>
+          <span class="step-out">${s.out}</span>
+          <span class="step-note">${s.note}</span>
+        </div>
+      `).join('');
+    }
+
+    function playfairLoadExample() {
+      document.getElementById('pf-key').value = 'SECRETKEY';
+      document.getElementById('pf-input').value = 'MEET ME AT MIDNIGHT';
+      playfairBuildGrid();
+    }
+
+    function analyzePlayfairFreq() {
+      const text = document.getElementById('pf-analysis-input').value.toUpperCase().replace(/[^A-Z]/g, '');
+      const out = document.getElementById('pf-freq-output');
+      if (text.length < 2) {
+        out.innerHTML = '<span style="color:var(--text-dim)">Please enter at least one digraph (2 characters).</span>';
+        return;
+      }
+      const freq = {};
+      let total = 0;
+      for (let i = 0; i < text.length - 1; i += 2) {
+        let dg = text[i] + text[i + 1];
+        freq[dg] = (freq[dg] || 0) + 1;
+        total++;
+      }
+
+      const sorted = Object.entries(freq).sort((a, b) => b[1] - a[1]);
+      out.innerHTML = `
+        <div style="color:var(--text-main); font-weight:700; margin-bottom:0.6rem;">Total Digraphs: ${total}</div>
+        ${sorted.slice(0, 10).map(([dg, count]) => {
+          const pct = ((count / total) * 100).toFixed(1);
+          return `
+            <div class="freq-bar-item">
+              <span style="width:30px; font-weight:700;">${dg}</span>
+              <div class="freq-bar-track">
+                <div class="freq-bar-fill" style="width:${pct}%"></div>
+              </div>
+              <span style="width:50px; text-align:right; color:var(--text-muted);">${count} (${pct}%)</span>
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    /* ════════════════════════════════════════════════════════════════
+       2. AFFINE CIPHER LOGIC
+    ═════════════════════════════════════════════════════════════════ */
+    function affineUpdateMap() {
+      const a = parseInt(document.getElementById('af-key-a').value);
+      const b = parseInt(document.getElementById('af-key-b').value);
+      document.getElementById('af-b-val').innerText = `b = ${b}`;
+
+      const inv = modInverse(a, 26);
+      document.getElementById('af-formula-badge').innerHTML = 
+        `Formula: E(x) = (${a} · x + ${b}) mod 26 &nbsp;|&nbsp; a⁻¹ mod 26 = ${inv !== null ? inv : 'Undefined'}`;
+
+      const strip = document.getElementById('af-alpha-strip');
+      strip.innerHTML = '';
+
+      for (let i = 0; i < 26; i++) {
+        const plainChar = ALPHA[i];
+        const cipherIdx = mod(a * i + b, 26);
+        const cipherChar = ALPHA[cipherIdx];
+
+        const card = document.createElement('div');
+        card.className = 'alpha-card';
+        card.innerHTML = `
+          <div class="alpha-plain">${plainChar}</div>
+          <div class="alpha-cipher">${cipherChar}</div>
+          <div class="alpha-idx">${i}→${cipherIdx}</div>
+        `;
+        strip.appendChild(card);
+      }
+    }
+
+    function affineRun(isDecrypt = false) {
+      const a = parseInt(document.getElementById('af-key-a').value);
+      const b = parseInt(document.getElementById('af-key-b').value);
+      const text = document.getElementById('af-input').value;
+      const invA = modInverse(a, 26);
+
+      if (isDecrypt && invA === null) {
+        alert("Cannot decrypt: 'a' has no modular inverse mod 26.");
+        return;
+      }
+
+      let result = '';
+      let steps = [];
+
+      for (let ch of text) {
+        if (/[A-Za-z]/.test(ch)) {
+          const isLower = (ch === ch.toLowerCase());
+          const x = ALPHA.indexOf(ch.toUpperCase());
+          let y, formula;
+
+          if (!isDecrypt) {
+            y = mod(a * x + b, 26);
+            formula = `(${a}·${x} + ${b}) mod 26 = ${y}`;
+          } else {
+            y = mod(invA * (x - b), 26);
+            formula = `${invA}·(${x} - ${b}) mod 26 = ${y}`;
+          }
+
+          const outChar = ALPHA[y];
+          result += isLower ? outChar.toLowerCase() : outChar;
+          steps.push({ in: ch, out: isLower ? outChar.toLowerCase() : outChar, note: formula });
+        } else {
+          result += ch;
+        }
+      }
+
+      document.getElementById('af-output-text').innerText = result;
+
+      const logBox = document.getElementById('af-step-log');
+      logBox.innerHTML = steps.slice(0, 50).map(s => `
+        <div class="step-row">
+          <span class="step-in">${s.in}</span>
+          <span class="step-arrow">→</span>
+          <span class="step-out">${s.out}</span>
+          <span class="step-note">${s.note}</span>
+        </div>
+      `).join('') + (steps.length > 50 ? `<div style="color:var(--text-dim); padding-top:0.5rem;">...and ${steps.length - 50} more characters</div>` : '');
+    }
+
+    function affineLoadExample() {
+      document.getElementById('af-key-a').value = '7';
+      document.getElementById('af-key-b').value = '11';
+      document.getElementById('af-input').value = 'DEFEND THE EAST WALL';
+      affineUpdateMap();
+    }
+
+    function affineBruteForce() {
+      const text = document.getElementById('af-crack-input').value;
+      const out = document.getElementById('af-brute-output');
+      const validA = [1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25];
+      const commonWords = ["THE", "BE", "TO", "OF", "AND", "A", "IN", "THAT", "HAVE", "IT", "FOR", "NOT", "WITH", "HE", "AS", "YOU", "DO", "AT", "THIS", "BUT"];
+
+      let results = [];
+
+      validA.forEach(a => {
+        const invA = modInverse(a, 26);
+        for (let b = 0; b < 26; b++) {
+          let candidate = '';
+          for (let ch of text) {
+            if (/[A-Za-z]/.test(ch)) {
+              let x = ALPHA.indexOf(ch.toUpperCase());
+              let y = mod(invA * (x - b), 26);
+              candidate += ALPHA[y];
+            } else {
+              candidate += ch;
+            }
+          }
+
+          let score = 0;
+          commonWords.forEach(w => {
+            if (candidate.includes(w)) score += 10;
+          });
+          let vowels = (candidate.match(/[AEIOU]/g) || []).length;
+          score += vowels;
+
+          results.push({ a, b, text: candidate, score });
+        }
+      });
+
+      results.sort((x, y) => y.score - x.score);
+
+      out.innerHTML = results.slice(0, 15).map((r, idx) => `
+        <div style="margin-bottom:0.5rem; padding-bottom:0.35rem; border-bottom:1px solid #e2e8f0;">
+          <span style="color:var(--text-main); font-weight:700;">#${idx+1} [a=${r.a}, b=${r.b}]:</span>
+          <span style="color:var(--text-body); margin-left:0.5rem;">${r.text}</span>
+        </div>
+      `).join('');
+    }
+
+    /* ════════════════════════════════════════════════════════════════
+       3. HILL CIPHER LOGIC
+    ═════════════════════════════════════════════════════════════════ */
+    function hillGetMatrix() {
+      return [
+        [parseInt(document.getElementById('h-k11').value) || 0, parseInt(document.getElementById('h-k12').value) || 0],
+        [parseInt(document.getElementById('h-k21').value) || 0, parseInt(document.getElementById('h-k22').value) || 0]
+      ];
+    }
+
+    function hillDet(K) {
+      return mod(K[0][0] * K[1][1] - K[0][1] * K[1][0], 26);
+    }
+
+    function hillInverse(K) {
+      const d = hillDet(K);
+      const invD = modInverse(d, 26);
+      if (invD === null) return null;
+
+      return [
+        [mod(invD * K[1][1], 26), mod(invD * (-K[0][1]), 26)],
+        [mod(invD * (-K[1][0]), 26), mod(invD * K[0][0], 26)]
+      ];
+    }
+
+    function hillValidate() {
+      const K = hillGetMatrix();
+      const det = hillDet(K);
+      const invDet = modInverse(det, 26);
+      const isValid = (invDet !== null);
+
+      document.getElementById('hill-matrix-display').innerHTML = `
+        <div class="matrix-cells-grid">
+          <div class="matrix-num">${K[0][0]}</div>
+          <div class="matrix-num">${K[0][1]}</div>
+          <div class="matrix-num">${K[1][0]}</div>
+          <div class="matrix-num">${K[1][1]}</div>
+        </div>
+      `;
+
+      const badge = document.getElementById('hill-determinant-badge');
+      if (isValid) {
+        badge.innerHTML = `<span style="color:var(--success); font-weight:600;">✓ det = ${det} (coprime with 26) · Invertible</span>`;
+      } else {
+        badge.innerHTML = `<span style="color:var(--danger); font-weight:600;">✗ det = ${det} (gcd ≠ 1) · Non-invertible!</span>`;
+      }
+
+      const invMat = hillInverse(K);
+      const infoBox = document.getElementById('hill-inverse-info');
+      if (invMat) {
+        infoBox.innerHTML = `Inverse Matrix K⁻¹ = [[${invMat[0][0]}, ${invMat[0][1]}], [${invMat[1][0]}, ${invMat[1][1]}]] (mod 26)`;
+      } else {
+        infoBox.innerHTML = `No modular inverse exists for determinant ${det}. Choose another matrix.`;
+      }
+    }
+
+    function hillSetPreset(a, b, c, d) {
+      document.getElementById('h-k11').value = a;
+      document.getElementById('h-k12').value = b;
+      document.getElementById('h-k21').value = c;
+      document.getElementById('h-k22').value = d;
+      hillValidate();
+    }
+
+    function hillRun(isDecrypt = false) {
+      const K = hillGetMatrix();
+      const det = hillDet(K);
+      if (modInverse(det, 26) === null) {
+        alert("Invalid Key Matrix: determinant is not coprime with 26.");
+        return;
+      }
+
+      const activeMatrix = isDecrypt ? hillInverse(K) : K;
+      const text = document.getElementById('h-input').value.toUpperCase().replace(/[^A-Z]/g, '');
+      if (!text) return;
+
+      let padded = text;
+      if (padded.length % 2 !== 0) padded += 'X';
+
+      let result = '';
+      let steps = [];
+
+      for (let i = 0; i < padded.length; i += 2) {
+        let p1 = ALPHA.indexOf(padded[i]);
+        let p2 = ALPHA.indexOf(padded[i + 1]);
+
+        let c1 = mod(activeMatrix[0][0] * p1 + activeMatrix[0][1] * p2, 26);
+        let c2 = mod(activeMatrix[1][0] * p1 + activeMatrix[1][1] * p2, 26);
+
+        let outPair = ALPHA[c1] + ALPHA[c2];
+        result += outPair;
+
+        steps.push({
+          in: padded[i] + padded[i + 1],
+          out: outPair,
+          note: `[${activeMatrix[0][0]}·${p1}+${activeMatrix[0][1]}·${p2}, ${activeMatrix[1][0]}·${p1}+${activeMatrix[1][1]}·${p2}] mod 26 = [${c1}, ${c2}]`
+        });
+      }
+
+      document.getElementById('h-output-text').innerText = result;
+
+      const logBox = document.getElementById('h-step-log');
+      logBox.innerHTML = steps.map(s => `
+        <div class="step-row">
+          <span class="step-in">${s.in}</span>
+          <span class="step-arrow">→</span>
+          <span class="step-out">${s.out}</span>
+          <span class="step-note">${s.note}</span>
+        </div>
+      `).join('');
+    }
+
+    function hillSolveKPA() {
+      const pt = document.getElementById('h-kpa-plain').value.toUpperCase().replace(/[^A-Z]/g, '');
+      const ct = document.getElementById('h-kpa-cipher').value.toUpperCase().replace(/[^A-Z]/g, '');
+      const out = document.getElementById('h-kpa-output');
+
+      if (pt.length < 4 || ct.length < 4) {
+        out.innerHTML = '<span style="color:var(--danger);">Need exactly 4 letters for 2 pairs.</span>';
+        return;
+      }
+
+      const P = [
+        [ALPHA.indexOf(pt[0]), ALPHA.indexOf(pt[2])],
+        [ALPHA.indexOf(pt[1]), ALPHA.indexOf(pt[3])]
+      ];
+
+      const C = [
+        [ALPHA.indexOf(ct[0]), ALPHA.indexOf(ct[2])],
+        [ALPHA.indexOf(ct[1]), ALPHA.indexOf(ct[3])]
+      ];
+
+      const invP = hillInverse(P);
+      if (!invP) {
+        out.innerHTML = '<span style="color:var(--danger);">Plaintext matrix P is singular (not invertible mod 26). Try another word!</span>';
+        return;
+      }
+
+      const K00 = mod(C[0][0] * invP[0][0] + C[0][1] * invP[1][0], 26);
+      const K01 = mod(C[0][0] * invP[0][1] + C[0][1] * invP[1][1], 26);
+      const K10 = mod(C[1][0] * invP[0][0] + C[1][1] * invP[1][0], 26);
+      const K11 = mod(C[1][0] * invP[0][1] + C[1][1] * invP[1][1], 26);
+
+      out.innerHTML = `
+        <div style="color:var(--text-main); font-weight:700; margin-bottom:0.5rem;">Recovered Key Matrix K = C · P⁻¹ (mod 26):</div>
+        <div class="matrix-box">
+          <div class="matrix-cells-grid">
+            <div class="matrix-num" style="background:#f0fdf4; color:var(--success); border-color:#86efac;">${K00}</div>
+            <div class="matrix-num" style="background:#f0fdf4; color:var(--success); border-color:#86efac;">${K01}</div>
+            <div class="matrix-num" style="background:#f0fdf4; color:var(--success); border-color:#86efac;">${K10}</div>
+            <div class="matrix-num" style="background:#f0fdf4; color:var(--success); border-color:#86efac;">${K11}</div>
+          </div>
+        </div>
+        <div style="margin-top:0.75rem;">
+          <button class="btn btn-secondary btn-sm" onclick="hillSetPreset(${K00}, ${K01}, ${K10}, ${K11})">Apply This Matrix to Lab</button>
+        </div>
+      `;
+    }
+
+    /* ════════════════════════════════════════════════════════════════
+       INITIALIZE ON LOAD
+    ═════════════════════════════════════════════════════════════════ */
+    window.addEventListener('DOMContentLoaded', () => {
+      playfairBuildGrid();
+      document.getElementById('pf-input').addEventListener('input', playfairUpdateDigraphs);
+      affineUpdateMap();
+      hillValidate();
+    });
+  </script>
+</body>
+</html>
