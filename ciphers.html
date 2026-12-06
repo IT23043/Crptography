@@ -754,7 +754,12 @@
               <button class="btn btn-secondary" onclick="swapText('pf-input', 'pf-output-text')">⇄ Swap</button>
             </div>
 
-            <div style="margin-top: 1.5rem;">
+            <label style="display:inline-flex; align-items:center; gap:0.45rem; margin-top:0.85rem; font-size:0.8rem; color:var(--text-muted); cursor:pointer; user-select:none;">
+              <input type="checkbox" id="pf-strip-x" checked>
+              Remove filler &amp; padding 'X' when decrypting
+            </label>
+
+            <div style="margin-top: 1.25rem;">
               <label class="form-label">Result Output</label>
               <div class="output-card">
                 <div class="copy-toast">
@@ -762,6 +767,7 @@
                 </div>
                 <div class="output-text" id="pf-output-text">—</div>
               </div>
+              <div id="pf-raw-note" style="font-family:var(--font-mono); font-size:0.74rem; color:var(--text-muted); margin-top:0.45rem;"></div>
             </div>
           </div>
 
@@ -1101,7 +1107,12 @@
               <button class="btn btn-secondary" onclick="swapText('h-input', 'h-output-text')">⇄ Swap</button>
             </div>
 
-            <div style="margin-top: 1.5rem;">
+            <label style="display:inline-flex; align-items:center; gap:0.45rem; margin-top:0.85rem; font-size:0.8rem; color:var(--text-muted); cursor:pointer; user-select:none;">
+              <input type="checkbox" id="h-strip-x" checked>
+              Remove trailing padding 'X' when decrypting
+            </label>
+
+            <div style="margin-top: 1.25rem;">
               <label class="form-label">Vector Output</label>
               <div class="output-card">
                 <div class="copy-toast">
@@ -1109,6 +1120,7 @@
                 </div>
                 <div class="output-text" id="h-output-text">—</div>
               </div>
+              <div id="h-raw-note" style="font-family:var(--font-mono); font-size:0.74rem; color:var(--text-muted); margin-top:0.45rem;"></div>
             </div>
           </div>
 
@@ -1243,6 +1255,7 @@
       const outText = document.getElementById(outputDivId).innerText;
       if (outText && outText !== '—') {
         document.getElementById(inputAreaId).value = outText;
+        if (inputAreaId === 'pf-input') playfairUpdateDigraphs();
       }
     }
 
@@ -1273,6 +1286,7 @@
        1. PLAYFAIR CIPHER LOGIC
     ═════════════════════════════════════════════════════════════════ */
     let pfMatrix = [];
+    let pfLastEncrypt = null;
 
     function playfairBuildGrid() {
       const rawKey = (document.getElementById('pf-key').value || 'MONARCHY').toUpperCase().replace(/J/g, 'I').replace(/[^A-Z]/g, '');
@@ -1352,14 +1366,32 @@
       document.getElementById('pf-char-count').innerText = `${text.length} chars (${pairs.length} pairs)`;
     }
 
+    function playfairCleanDecryptedPairs(decPairs, stripTrailing = true) {
+      let cleaned = '';
+      for (let i = 0; i < decPairs.length; i++) {
+        const a = decPairs[i][0];
+        const b = decPairs[i][1];
+        cleaned += a;
+        if (b === 'X') {
+          // Filler 'X' inserted between two identical letters
+          if (i < decPairs.length - 1 && a === decPairs[i + 1][0]) continue;
+          // Padding 'X' appended to make the final pair even
+          if (stripTrailing && i === decPairs.length - 1) continue;
+        }
+        cleaned += b;
+      }
+      return cleaned;
+    }
+
     function playfairRun(isDecrypt = false) {
       playfairBuildGrid();
       const text = document.getElementById('pf-input').value;
+      const cleanInput = text.toUpperCase().replace(/[^A-Z]/g, '');
       const pairs = isDecrypt 
-        ? (text.toUpperCase().replace(/[^A-Z]/g, '').match(/.{1,2}/g) || [])
+        ? (cleanInput.match(/.{1,2}/g) || [])
         : playfairPrepareText(text);
 
-      let result = '';
+      let decPairs = [];
       let steps = [];
       const shift = isDecrypt ? 4 : 1; // mod 5 backwards is +4
 
@@ -1370,7 +1402,7 @@
         let pB = playfairFindPos(b);
 
         if (!pA || !pB) {
-          result += a + b;
+          decPairs.push(a + b);
           return;
         }
 
@@ -1390,11 +1422,47 @@
           ruleNote = `Rectangle Rule: Corners (${pA.r},${pB.c}) & (${pB.r},${pA.c})`;
         }
 
-        result += outA + outB;
+        decPairs.push(outA + outB);
         steps.push({ in: a + b, out: outA + outB, note: ruleNote });
       });
 
-      document.getElementById('pf-output-text').innerText = result;
+      const rawResult = decPairs.join('');
+      let finalResult = rawResult;
+      const noteEl = document.getElementById('pf-raw-note');
+
+      if (!isDecrypt) {
+        const cleanPlain = text.toUpperCase().replace(/J/g, 'I').replace(/[^A-Z]/g, '');
+        const hadTrailingPad = pairs.length * 2 > cleanPlain.length && !cleanPlain.endsWith('X');
+        // Check more precisely: count how many filler X's were inserted inside pairs
+        let fillerCount = 0;
+        let idx = 0;
+        while (idx < cleanPlain.length) {
+          if (idx + 1 < cleanPlain.length && cleanPlain[idx] === cleanPlain[idx + 1]) {
+            fillerCount++;
+            idx += 1;
+          } else {
+            idx += 2;
+          }
+        }
+        const paddedOddEnd = ((cleanPlain.length + fillerCount) % 2 !== 0);
+        pfLastEncrypt = { cipher: rawResult, paddedOddEnd };
+        if (noteEl) noteEl.textContent = '';
+      } else {
+        const stripX = document.getElementById('pf-strip-x')?.checked;
+        if (stripX && decPairs.length > 0) {
+          const stripTrailing = (pfLastEncrypt && pfLastEncrypt.cipher === cleanInput)
+            ? pfLastEncrypt.paddedOddEnd
+            : true;
+          finalResult = playfairCleanDecryptedPairs(decPairs, stripTrailing);
+        }
+        if (noteEl) {
+          noteEl.textContent = (finalResult !== rawResult)
+            ? `Filler/padding 'X' removed (Raw decrypted: ${rawResult})`
+            : '';
+        }
+      }
+
+      document.getElementById('pf-output-text').innerText = finalResult;
 
       const logBox = document.getElementById('pf-step-log');
       logBox.innerHTML = steps.map(s => `
@@ -1640,6 +1708,8 @@
       hillValidate();
     }
 
+    let hillLastEncrypt = null;
+
     function hillRun(isDecrypt = false) {
       const K = hillGetMatrix();
       const det = hillDet(K);
@@ -1652,8 +1722,9 @@
       const text = document.getElementById('h-input').value.toUpperCase().replace(/[^A-Z]/g, '');
       if (!text) return;
 
+      const wasPadded = (text.length % 2 !== 0);
       let padded = text;
-      if (padded.length % 2 !== 0) padded += 'X';
+      if (wasPadded) padded += 'X';
 
       let result = '';
       let steps = [];
@@ -1675,7 +1746,29 @@
         });
       }
 
-      document.getElementById('h-output-text').innerText = result;
+      const rawResult = result;
+      let finalResult = rawResult;
+      const noteEl = document.getElementById('h-raw-note');
+
+      if (!isDecrypt) {
+        hillLastEncrypt = { cipher: rawResult, padded: wasPadded };
+        if (noteEl) noteEl.textContent = '';
+      } else {
+        const stripX = document.getElementById('h-strip-x')?.checked;
+        const shouldStrip = (hillLastEncrypt && hillLastEncrypt.cipher === text)
+          ? hillLastEncrypt.padded
+          : true;
+        if (stripX && shouldStrip && finalResult.endsWith('X')) {
+          finalResult = finalResult.slice(0, -1);
+        }
+        if (noteEl) {
+          noteEl.textContent = (finalResult !== rawResult)
+            ? `Padding 'X' removed (Raw decrypted: ${rawResult})`
+            : '';
+        }
+      }
+
+      document.getElementById('h-output-text').innerText = finalResult;
 
       const logBox = document.getElementById('h-step-log');
       logBox.innerHTML = steps.map(s => `
